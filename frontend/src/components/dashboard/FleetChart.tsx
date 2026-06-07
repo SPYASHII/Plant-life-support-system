@@ -1,0 +1,121 @@
+"use client";
+
+import {
+  CartesianGrid,
+  Legend,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { SensorPoint } from "@/lib/api";
+import { useLocale } from "@/lib/locale";
+
+interface FleetChartProps {
+  data: SensorPoint[];
+  avgTargets?: { moisture: number | null; light: number | null; uv: number | null };
+}
+
+function formatTime(timestamp: string) {
+  try {
+    return new Date(timestamp).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  } catch {
+    return timestamp;
+  }
+}
+
+export function FleetChart({ data, avgTargets }: FleetChartProps) {
+  const { t } = useLocale();
+  const chartData = data.map((d) => ({ ...d, time: formatTime(d.timestamp) }));
+
+  return (
+    <div className="rounded-2xl bg-[var(--card)] p-5 ring-1 ring-[var(--card-border)]">
+      <h2 className="mb-4 text-sm font-medium text-white/50">
+        {t("dashboard.fleetChart.title")}
+      </h2>
+
+      {chartData.length === 0 ? (
+        <div className="flex h-64 items-center justify-center text-sm text-white/30">
+          {t("dashboard.fleetChart.empty")}
+        </div>
+      ) : (
+        <ResponsiveContainer width="100%" height={320}>
+          <LineChart data={chartData}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#1e2e24" />
+            <XAxis
+              dataKey="time"
+              stroke="#4ade8050"
+              tick={{ fill: "#86efac80", fontSize: 11 }}
+              interval="preserveStartEnd"
+            />
+            <YAxis
+              yAxisId="moisture"
+              stroke="#22c55e80"
+              tick={{ fill: "#86efac80", fontSize: 11 }}
+              domain={[0, 100]}
+            />
+            <YAxis
+              yAxisId="light"
+              orientation="right"
+              stroke="#fbbf2480"
+              tick={{ fill: "#fcd34d80", fontSize: 11 }}
+            />
+            <Tooltip
+              contentStyle={{
+                background: "#111916",
+                border: "1px solid #1e2e24",
+                borderRadius: "12px",
+                fontSize: "13px",
+              }}
+            />
+            <Legend wrapperStyle={{ fontSize: "13px" }} />
+            {avgTargets?.moisture != null && (
+              <ReferenceLine
+                yAxisId="moisture"
+                y={avgTargets.moisture}
+                stroke="#22c55e60"
+                strokeDasharray="4 4"
+              />
+            )}
+            <Line
+              yAxisId="moisture"
+              type="monotone"
+              dataKey="moisture"
+              name={t("chart.moisture")}
+              stroke="#22c55e"
+              strokeWidth={2}
+              dot={false}
+              connectNulls
+            />
+            <Line
+              yAxisId="light"
+              type="monotone"
+              dataKey="light"
+              name={t("chart.light")}
+              stroke="#fbbf24"
+              strokeWidth={2}
+              dot={false}
+              connectNulls
+            />
+            <Line
+              yAxisId="light"
+              type="monotone"
+              dataKey="uv"
+              name={t("chart.uv")}
+              stroke="#a78bfa"
+              strokeWidth={2}
+              dot={false}
+              connectNulls
+            />
+          </LineChart>
+        </ResponsiveContainer>
+      )}
+    </div>
+  );
+}

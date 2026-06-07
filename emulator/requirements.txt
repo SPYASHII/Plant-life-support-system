@@ -1,0 +1,2 @@
+websockets==14.1
+customtkinter>=5.2.0

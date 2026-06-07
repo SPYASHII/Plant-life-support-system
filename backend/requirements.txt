@@ -1,0 +1,7 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+aiosqlite==0.20.0
+SQLAlchemy[asyncio]>=2.0.36
+PyJWT>=2.10.0
+pystray==0.19.5
+Pillow>=11.3.0
